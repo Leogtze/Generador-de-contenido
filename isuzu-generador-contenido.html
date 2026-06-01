@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Contenido — Leo Gutiérrez · Isuzu</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#CC1F1F;--red-dark:#A01818;--red-light:#FDF2F2;
+  --black:#111;--mid:#555;--muted:#888;--light:#F7F6F4;--border:#E8E6E2;--white:#fff;
+}
+body{font-family:'Work Sans','Helvetica Neue',Helvetica,Arial,sans-serif;background:var(--light);color:#111;font-size:14px;line-height:1.6;min-height:100vh}
+
+.app{display:grid;grid-template-columns:400px 1fr;min-height:100vh}
+
+/* PANEL IZQUIERDO */
+.panel-left{background:#fff;border-right:1px solid var(--border);padding:28px 24px;overflow-y:auto;max-height:100vh;position:sticky;top:0;display:flex;flex-direction:column;gap:0}
+
+.logo-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.logo-text{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;letter-spacing:1px}
+.logo-text span{color:var(--red)}
+.logo-sub{font-size:10px;color:#888;margin-top:1px}
+.logo-badge{background:#111;color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:2px}
+
+.section-title{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.form-block{margin-bottom:20px}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fg:last-child{margin-bottom:0}
+.flabel{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#666}
+.fselect,.finput,.ftextarea{width:100%;border:1px solid var(--border);border-radius:3px;padding:8px 11px;font-size:13px;font-family:inherit;color:#111;background:#fff;outline:none;transition:border-color .2s}
+.fselect{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--red)}
+.ftextarea{resize:vertical;min-height:70px}
+
+/* TEMAS RÁPIDOS */
+.temas-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px}
+.tema-chip{padding:7px 10px;border:1px solid var(--border);border-radius:3px;font-size:11px;font-weight:600;color:#555;cursor:pointer;transition:all .2s;text-align:center;line-height:1.3;background:#fff}
+.tema-chip:hover{border-color:var(--red);color:var(--red)}
+.tema-chip.selected{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* CANALES */
+.canal-row{display:flex;gap:8px;margin-bottom:8px}
+.canal-btn{flex:1;padding:9px;border:1.5px solid var(--border);border-radius:3px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;background:#fff;color:#555;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px}
+.canal-btn.active{border-color:var(--red);color:var(--red);background:var(--red-light)}
+.canal-btn i{font-size:14px}
+
+.btn-generar{width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:3px;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-generar:hover{background:var(--red-dark)}
+.btn-generar:disabled{background:#ccc;cursor:not-allowed}
+
+.historial-section{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.historial-title{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#888;margin-bottom:10px}
+.historial-items{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto}
+.hist-item{padding:8px 10px;background:var(--light);border-radius:3px;cursor:pointer;transition:background .2s;border:1px solid transparent}
+.hist-item:hover{border-color:var(--border);background:#fff}
+.hist-tipo{font-size:10px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:0.5px}
+.hist-preview{font-size:11px;color:#666;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* PANEL DERECHO */
+.panel-right{padding:32px;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+
+/* PLACEHOLDER */
+.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;color:#bbb;text-align:center;gap:14px}
+.placeholder i{font-size:52px;opacity:.2}
+.placeholder h3{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;color:#ddd;letter-spacing:-0.5px}
+.placeholder p{font-size:13px;color:#ccc;max-width:300px;font-weight:300;line-height:1.7}
+
+/* RESULTADO */
+.resultado-wrap{max-width:680px;width:100%}
+.resultado-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.resultado-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.resultado-canal-badge{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:4px 12px;border-radius:2px;color:#fff}
+.badge-fb{background:#1877F2}
+.badge-li{background:#0A66C2}
+.resultado-tipo{font-size:11px;color:#888;font-weight:500}
+.btn-copy{display:flex;align-items:center;gap:6px;padding:8px 16px;background:#111;color:#fff;border:none;border-radius:3px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-copy:hover{background:var(--red)}
+.btn-copy.copied{background:#16a34a}
+
+/* POST CARD */
+.post-card{background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+
+/* FACEBOOK PREVIEW */
+.fb-post{padding:0}
+.fb-header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.fb-avatar{width:40px;height:40px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;flex-shrink:0}
+.fb-name{font-size:13px;font-weight:700;color:#111}
+.fb-meta{font-size:11px;color:#888;display:flex;align-items:center;gap:4px}
+.fb-body{padding:0 16px 12px;font-size:14px;color:#1c1e21;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.fb-img-placeholder{height:220px;background:linear-gradient(135deg,#111 0%,#2a1010 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.fb-img-placeholder i{font-size:36px;color:rgba(255,255,255,.2)}
+.fb-img-placeholder span{font-size:11px;color:rgba(255,255,255,.3)}
+.fb-actions{display:flex;border-top:1px solid var(--border);padding:8px 16px}
+.fb-action{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px;font-size:12px;font-weight:600;color:#888;border-radius:3px;cursor:pointer}
+.fb-action:hover{background:var(--light);color:#111}
+
+/* LINKEDIN PREVIEW */
+.li-post{padding:0}
+.li-header{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px}
+.li-avatar{width:48px;height:48px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;flex-shrink:0}
+.li-name{font-size:14px;font-weight:700;color:#111}
+.li-headline{font-size:12px;color:#555;margin-top:1px}
+.li-meta{font-size:11px;color:#888;margin-top:2px;display:flex;align-items:center;gap:4px}
+.li-body{padding:0 16px 12px;font-size:14px;color:#111;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.li-img-placeholder{height:200px;background:linear-gradient(135deg,#111 0%,#1a1a2e 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.li-reactions{padding:10px 16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#888}
+.li-actions{display:flex;border-top:1px solid var(--border);padding:4px 8px}
+.li-action{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px;font-size:12px;font-weight:600;color:#888;border-radius:4px;cursor:pointer}
+.li-action:hover{background:var(--light);color:#111}
+
+/* HASHTAGS */
+.hashtags-section{background:var(--light);border:1px solid var(--border);border-radius:4px;padding:14px 16px;margin-top:10px}
+.hashtags-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#888;margin-bottom:8px}
+.hashtags-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.hashtag{font-size:12px;font-weight:600;color:var(--red);background:var(--red-light);padding:3px 10px;border-radius:2px;cursor:pointer}
+.hashtag:hover{background:var(--red);color:#fff}
+
+/* SUGERENCIAS */
+.sugerencias{background:#fff;border:1px solid var(--border);border-radius:4px;padding:16px;margin-top:10px}
+.sug-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#888;margin-bottom:10px}
+.sug-items{display:flex;flex-direction:column;gap:8px}
+.sug-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--light);border-radius:3px;cursor:pointer;transition:all .2s;border:1px solid transparent}
+.sug-item:hover{border-color:var(--border);background:#fff}
+.sug-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.sug-text{font-size:12px;color:#555;line-height:1.5}
+.sug-text strong{color:#111;font-weight:600;display:block;margin-bottom:2px}
+
+/* LOADING */
+.loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:16px}
+.loading-bar{width:200px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.loading-bar-inner{height:100%;background:var(--red);border-radius:2px;animation:load 1.5s ease-in-out infinite}
+@keyframes load{0%{width:0%;transform:translateX(0)}50%{width:60%;transform:translateX(80px)}100%{width:100%;transform:translateX(200px)}}
+.loading-text{font-size:13px;color:#888;font-weight:300}
+
+/* SPIN */
+.spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .panel-left{max-height:none;position:static;border-right:none;border-bottom:1px solid var(--border)}
+  .panel-right{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- PANEL IZQUIERDO -->
+<div class="panel-left">
+  <div class="logo-row">
+    <div>
+      <div class="logo-text"><span>ISUZU</span> CONTENIDO</div>
+      <div class="logo-sub">Leo Gutiérrez · Generador de posts</div>
+    </div>
+    <div class="logo-badge">Daily</div>
+  </div>
+
+  <!-- CANAL -->
+  <div class="form-block">
+    <div class="section-title">Canal</div>
+    <div class="canal-row">
+      <button class="canal-btn active" id="btn-fb" onclick="setCanal('facebook')">
+        <i class="fab fa-facebook" style="color:#1877F2"></i> Facebook
+      </button>
+      <button class="canal-btn" id="btn-li" onclick="setCanal('linkedin')">
+        <i class="fab fa-linkedin" style="color:#0A66C2"></i> LinkedIn
+      </button>
+      <button class="canal-btn" id="btn-ambos" onclick="setCanal('ambos')">
+        <i class="fas fa-layer-group"></i> Ambos
+      </button>
+    </div>
+  </div>
+
+  <!-- TIPO DE POST -->
+  <div class="form-block">
+    <div class="section-title">Tipo de publicación</div>
+    <div class="temas-grid">
+      <div class="tema-chip selected" onclick="selectTema(this,'educativo')">📚 Educativo</div>
+      <div class="tema-chip" onclick="selectTema(this,'promocion')">🔥 Promoción</div>
+      <div class="tema-chip" onclick="selectTema(this,'caso_exito')">⭐ Caso de éxito</div>
+      <div class="tema-chip" onclick="selectTema(this,'objecion')">💬 Objeción resuelta</div>
+      <div class="tema-chip" onclick="selectTema(this,'comparativo')">⚖️ Comparativo</div>
+      <div class="tema-chip" onclick="selectTema(this,'rentabilidad')">💰 Rentabilidad</div>
+      <div class="tema-chip" onclick="selectTema(this,'mantenimiento')">🔧 Mantenimiento</div>
+      <div class="tema-chip" onclick="selectTema(this,'motivacional')">🚀 Motivacional</div>
+      <div class="tema-chip" onclick="selectTema(this,'dmax')">🛻 D-MAX Preview</div>
+      <div class="tema-chip" onclick="selectTema(this,'financiamiento')">🏦 Financiamiento</div>
+      <div class="tema-chip" onclick="selectTema(this,'flotilla')">🚛 Flotillas</div>
+      <div class="tema-chip" onclick="selectTema(this,'dato_tecnico')">⚙️ Dato técnico</div>
+    </div>
+  </div>
+
+  <!-- DETALLES -->
+  <div class="form-block">
+    <div class="section-title">Personaliza tu post</div>
+    <div class="fg">
+      <label class="flabel">Modelo protagonista (opcional)</label>
+      <select class="fselect" id="p-modelo">
+        <option value="">Sin modelo específico</option>
+        <optgroup label="ELF">
+          <option>ELF 100</option><option>ELF 200</option><option>ELF 300</option>
+          <option>ELF 350</option><option>ELF 400</option><option>ELF 500</option>
+          <option>ELF 600</option><option>ELF 600 BUS</option>
+        </optgroup>
+        <optgroup label="FORWARD">
+          <option>FORWARD 800</option><option>FORWARD 1100</option>
+          <option>FORWARD 1800</option><option>FORWARD 2000</option>
+        </optgroup>
+        <option value="D-MAX">D-MAX 2026</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="flabel">Giro del cliente objetivo</label>
+      <select class="fselect" id="p-giro">
+        <option value="">General (todos los giros)</option>
+        <option>Distribución de alimentos y bebidas</option>
+        <option>Construcción y materiales</option>
+        <option>Transporte refrigerado</option>
+        <option>Comercio / última milla</option>
+        <option>Garrafonera / agua purificada</option>
+        <option>Recolección de basura</option>
+        <option>Combustibles / pipas</option>
+        <option>Industria / maquinaria</option>
+        <option>Flotillas empresariales</option>
+        <option>Transporte de personal</option>
+        <option>Materiales a granel</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="flabel">Contexto o dato extra (opcional)</label>
+      <textarea class="ftextarea" id="p-contexto" placeholder="Ej: Cerré una venta de 3 ELF con una empresa constructora en Saltillo, cliente llevaba 8 años con Hino..."></textarea>
+    </div>
+    <div class="fg">
+      <label class="flabel">Tono del post</label>
+      <select class="fselect" id="p-tono">
+        <option value="regio">🤠 Regio chambeador — directo y norteño</option>
+        <option value="profesional">👔 Profesional — serio pero cercano</option>
+        <option value="tecnico">⚙️ Técnico — datos y specs</option>
+        <option value="storytelling">📖 Storytelling — cuenta una historia</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="flabel">Longitud del post</label>
+      <select class="fselect" id="p-largo">
+        <option value="corto">Corto — punch fuerte, menos de 150 palabras</option>
+        <option value="medio" selected>Medio — 150 a 250 palabras</option>
+        <option value="largo">Largo — artículo, más de 250 palabras</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn-generar" id="btn-gen" onclick="generarContenido()">
+    <i class="fas fa-bolt"></i> Generar post
+  </button>
+
+  <!-- HISTORIAL -->
+  <div class="historial-section">
+    <div class="historial-title">Historial de posts</div>
+    <div class="historial-items" id="historial-items">
+      <div style="font-size:12px;color:#ccc;text-align:center;padding:16px 0">Tus posts generados aparecerán aquí</div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL DERECHO -->
+<div class="panel-right" id="panel-right">
+  <div class="placeholder" id="placeholder">
+    <i class="fas fa-pen-nib"></i>
+    <h3>Tu próximo post está a un clic</h3>
+    <p>Elige el tipo de publicación, personaliza los detalles y genera contenido que suene exactamente como tú.</p>
+  </div>
+  <div id="output" style="display:none" class="resultado-wrap"></div>
+</div>
+
+</div>
+
+<script>
+let canal = 'facebook';
+let tema = 'educativo';
+let historial = [];
+
+function setCanal(c){
+  canal = c;
+  document.getElementById('btn-fb').classList.toggle('active', c==='facebook'||c==='ambos');
+  document.getElementById('btn-li').classList.toggle('active', c==='linkedin'||c==='ambos');
+  document.getElementById('btn-ambos').classList.toggle('active', c==='ambos');
+}
+
+function selectTema(el, t){
+  document.querySelectorAll('.tema-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  tema = t;
+}
+
+const temaLabels = {
+  educativo:'📚 Educativo', promocion:'🔥 Promoción', caso_exito:'⭐ Caso de éxito',
+  objecion:'💬 Objeción resuelta', comparativo:'⚖️ Comparativo', rentabilidad:'💰 Rentabilidad',
+  mantenimiento:'🔧 Mantenimiento', motivacional:'🚀 Motivacional', dmax:'🛻 D-MAX Preview',
+  financiamiento:'🏦 Financiamiento', flotilla:'🚛 Flotillas', dato_tecnico:'⚙️ Dato técnico'
+};
+
+const hashtags = {
+  educativo:['#Isuzu','#Camiones','#TransporteMéxico','#FlotillasNL','#Logística','#NuevoLeón'],
+  promocion:['#Isuzu','#Oferta','#0Porciento','#CamionesNL','#SantaCatarina','#Noreste'],
+  caso_exito:['#CasoDeÉxito','#Isuzu','#Transportistas','#NuevoLeón','#Logística','#FlotillasNL'],
+  objecion:['#Isuzu','#Camiones','#Inversión','#Rentabilidad','#TransporteMéxico','#FlotillasNL'],
+  comparativo:['#Isuzu','#ComparativoTruck','#ELF','#Forward','#NorteArriba','#Logística'],
+  rentabilidad:['#Rentabilidad','#Isuzu','#TCO','#FlotillasNL','#InversiónInteligente','#Camiones'],
+  mantenimiento:['#Isuzu','#Mantenimiento','#EuroVI','#Camiones','#CalidadJaponesa','#NuevoLeón'],
+  motivacional:['#Chambeadores','#Noreste','#Isuzu','#EmprendedoresNL','#Transportistas','#HechoEnNL'],
+  dmax:['#DMAX','#Isuzu','#PickupDiesel','#NuevoLeón','#Lanzamiento2026','#4x4'],
+  financiamiento:['#Financiamiento','#Isuzu','#Banorte','#ArrendamientoMX','#0Porciento','#Camiones'],
+  flotilla:['#Flotillas','#Isuzu','#TransporteMéxico','#GestiónFlotillas','#NuevoLeón','#Logística'],
+  dato_tecnico:['#Isuzu','#EuroVI','#TechTruck','#Ingeniería','#Camiones','#Japonés']
+};
+
+function buildPrompt(modelo, giro, contexto, tono, largo, canales){
+  const tonoInstructions = {
+    regio: `Escribe como Leo Gutiérrez: vendedor regio, norteño de hueso colorado, chambeador de verdad. Usa lenguajes coloquiales del noreste mexicano (pa, wey, sale, andale, chingón, la neta, mija/mijo en tono amigable, "le digo") pero SIN exagerar ni caer en cliché. Que se sienta auténtico, no actuado. Mezcla datos duros de camiones con ese carácter norteño seguro de sí mismo. Usa frases cortas y directas. Puedes empezar con algo que golpee fuerte.`,
+    profesional: `Tono profesional, cercano y de confianza. Como un asesor de flotillas con años de experiencia en el noreste de México. Claro, directo, sin rodeos pero siempre respetuoso.`,
+    tecnico: `Tono técnico y detallado. Enfocado en datos, specs, números y comparativos. El lector es un director de operaciones o jefe de flotilla que quiere datos, no palabrería.`,
+    storytelling: `Cuenta una historia real o verosímil de un cliente del norte de México. Empieza con el problema, desarrolla la solución con Isuzu y cierra con el resultado. Que tenga narrativa, tensión y un final memorable.`
+  };
+  const largoInstructions = {
+    corto: 'El post debe ser CORTO: máximo 120 palabras. Punch fuerte, sin relleno. Cada palabra debe ganarse su lugar.',
+    medio: 'El post debe ser MEDIO: entre 150 y 250 palabras. Desarrolla la idea con datos pero sin perder el ritmo.',
+    largo: 'El post debe ser LARGO: entre 280 y 400 palabras. Artículo completo con introducción, desarrollo, datos y CTA. Ideal para LinkedIn.'
+  };
+  const modeloCtx = modelo ? `El modelo protagonista es el Isuzu ${modelo}.` : 'No hay modelo específico, habla de la línea Isuzu en general.';
+  const giroCtx = giro ? `El post está dirigido específicamente al sector: ${giro}.` : 'El post es para una audiencia general de empresarios y transportistas del norte de México.';
+  const contextoCtx = contexto ? `Contexto adicional o anécdota para inspirarte: "${contexto}"` : '';
+  const canalesCtx = canales === 'ambos' ? 'Genera DOS versiones del post: una para Facebook (más coloquial, emojis, conversacional) y otra para LinkedIn (más profesional, datos, reflexión). Sepáralas claramente con "=== FACEBOOK ===" y "=== LINKEDIN ===" como encabezados.' : `El post es para ${canales === 'facebook' ? 'Facebook' : 'LinkedIn'}.`;
+
+  return `Eres el asistente de contenido de Leo Gutiérrez, especialista en flotillas y rentabilidad de transporte en Isuzu Santa Catarina, Nuevo León. Leo vende las líneas ELF (3.9 a 8.8 ton), FORWARD (10.4 a 26 ton) y pronto D-MAX. Su territorio es NL, Coah, Tamps, Chih, SLP y Zac. Trabaja con Banorte (financiamiento desde 20% enganche, hasta 72 meses, tasa 0% en ELF), TIP, ABC Leasing y BX+.
+
+${tonoInstructions[tono]}
+${largoInstructions[largo]}
+${modeloCtx}
+${giroCtx}
+${contextoCtx}
+${canalesCtx}
+
+Tipo de post requerido: ${temaLabels[tema]}.
+
+REGLAS IMPORTANTES:
+- NUNCA menciones marcas competidoras por nombre (di "la competencia" o "otras marcas")
+- Incluye siempre un CTA claro al final (escríbeme, contáctame, agenda una cita, etc.) con el WA 813-481-4272
+- Si el tono es regio, usa regionalismos con naturalidad, no forzados
+- El post debe sentirse escrito por una persona real, no por una IA
+- No uses frases genéricas de marketing como "solución integral" o "calidad de primer nivel"
+- Incluye al menos un dato numérico concreto (precio, toneladas, km, meses, porcentaje)
+- NO incluyas hashtags en el texto del post, esos van aparte
+
+Genera SOLO el texto del post, sin introducción, sin explicación, sin comillas externas.`;
+}
+
+async function generarContenido(){
+  const btn = document.getElementById('btn-gen');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> GENERANDO...';
+
+  const modelo = document.getElementById('p-modelo').value;
+  const giro = document.getElementById('p-giro').value;
+  const contexto = document.getElementById('p-contexto').value;
+  const tono = document.getElementById('p-tono').value;
+  const largo = document.getElementById('p-largo').value;
+
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('output').style.display = 'block';
+  document.getElementById('output').innerHTML = `
+    <div class="loading-state">
+      <div class="loading-bar"><div class="loading-bar-inner"></div></div>
+      <div class="loading-text">Generando tu post con personalidad regia...</div>
+    </div>`;
+
+  const prompt = buildPrompt(modelo, giro, contexto, tono, largo, canal);
+
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const texto = data.content?.[0]?.text || 'Error al generar. Intenta de nuevo.';
+    renderOutput(texto, modelo, giro, tono, largo);
+  }catch(e){
+    document.getElementById('output').innerHTML = `<div style="padding:32px;text-align:center;color:#888">Error de conexión. Verifica tu conexión a internet e intenta de nuevo.</div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-bolt"></i> Generar post';
+}
+
+function renderOutput(texto, modelo, giro, tono, largo){
+  const tags = (hashtags[tema]||[]).join(' ');
+  const hoy = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+
+  let postHtml = '';
+
+  if(canal === 'ambos'){
+    // Separar versiones
+    const fbMatch = texto.match(/===\s*FACEBOOK\s*===([\s\S]*?)(?:===\s*LINKEDIN\s*===|$)/i);
+    const liMatch = texto.match(/===\s*LINKEDIN\s*===([\s\S]*?)$/i);
+    const fbTexto = fbMatch ? fbMatch[1].trim() : texto;
+    const liTexto = liMatch ? liMatch[1].trim() : texto;
+
+    postHtml = `
+      <div style="margin-bottom:16px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#1877F2;margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="fab fa-facebook"></i> Versión Facebook</div>
+        ${buildFBCard(fbTexto)}
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#0A66C2;margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="fab fa-linkedin"></i> Versión LinkedIn</div>
+        ${buildLICard(liTexto)}
+      </div>`;
+  } else if(canal === 'facebook'){
+    postHtml = buildFBCard(texto);
+  } else {
+    postHtml = buildLICard(texto);
+  }
+
+  const sugs = getSugerencias(tema);
+
+  const html = `
+    <div class="resultado-header">
+      <div class="resultado-meta">
+        ${canal !== 'ambos' ? `<span class="resultado-canal-badge ${canal==='facebook'?'badge-fb':'badge-li'}"><i class="fab fa-${canal==='facebook'?'facebook':'linkedin'}"></i> ${canal==='facebook'?'Facebook':'LinkedIn'}</span>` : '<span class="resultado-canal-badge" style="background:#555"><i class="fas fa-layer-group"></i> Ambos canales</span>'}
+        <span class="resultado-tipo">${temaLabels[tema]} · ${largo}</span>
+        <span style="font-size:11px;color:#aaa">${hoy}</span>
+      </div>
+      <button class="btn-copy" id="btn-copy" onclick="copiarTexto(\`${texto.replace(/`/g,'\\`')}\`)">
+        <i class="fas fa-copy"></i> Copiar texto
+      </button>
+    </div>
+
+    ${postHtml}
+
+    <div class="hashtags-section">
+      <div class="hashtags-label">Hashtags sugeridos — clic para copiar cada uno</div>
+      <div class="hashtags-wrap">
+        ${(hashtags[tema]||[]).map(h=>`<span class="hashtag" onclick="copiarHashtag('${h}')" title="Clic para copiar">${h}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="sugerencias">
+      <div class="sug-title">Ideas para tu próximo post</div>
+      <div class="sug-items">
+        ${sugs.map(s=>`<div class="sug-item" onclick="aplicarSugerencia('${s.tema}','${s.hint.replace(/'/g,"\\'")}')">
+          <div class="sug-icon">${s.icon}</div>
+          <div class="sug-text"><strong>${s.titulo}</strong>${s.hint}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+
+  document.getElementById('output').innerHTML = html;
+  agregarHistorial(texto, tema, modelo);
+  document.getElementById('panel-right').scrollTo({top:0,behavior:'smooth'});
+}
+
+function buildFBCard(texto){
+  return `<div class="post-card">
+    <div class="fb-post">
+      <div class="fb-header">
+        <div class="fb-avatar">LG</div>
+        <div>
+          <div class="fb-name">Leo Gutiérrez — Isuzu Santa Catarina</div>
+          <div class="fb-meta"><i class="fas fa-globe-americas" style="font-size:9px"></i> Público · Ahora</div>
+        </div>
+      </div>
+      <div class="fb-body">${texto}</div>
+      <div class="fb-img-placeholder"><i class="fas fa-image"></i><span>Agrega una foto del modelo o de tu visita</span></div>
+      <div class="fb-actions">
+        <div class="fb-action"><i class="far fa-thumbs-up"></i> Me gusta</div>
+        <div class="fb-action"><i class="far fa-comment"></i> Comentar</div>
+        <div class="fb-action"><i class="fas fa-share"></i> Compartir</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildLICard(texto){
+  return `<div class="post-card">
+    <div class="li-post">
+      <div class="li-header">
+        <div class="li-avatar">LG</div>
+        <div>
+          <div class="li-name">Leo Gutiérrez</div>
+          <div class="li-headline">Especialista en flotillas y rentabilidad · Isuzu Santa Catarina</div>
+          <div class="li-meta"><span>Ahora</span> · <i class="fas fa-globe-americas" style="font-size:9px"></i></div>
+        </div>
+      </div>
+      <div class="li-body">${texto}</div>
+      <div class="li-img-placeholder"><i class="fas fa-image" style="color:rgba(255,255,255,.2);font-size:28px"></i><span style="color:rgba(255,255,255,.3);font-size:11px">Agrega imagen o carrusel</span></div>
+      <div class="li-reactions">
+        <span>💡 👍 ❤️ · 0 reacciones</span>
+        <span>0 comentarios · 0 compartidos</span>
+      </div>
+      <div class="li-actions">
+        <div class="li-action"><i class="far fa-thumbs-up"></i> Recomendar</div>
+        <div class="li-action"><i class="far fa-comment-dots"></i> Comentar</div>
+        <div class="li-action"><i class="fas fa-retweet"></i> Compartir</div>
+        <div class="li-action"><i class="fas fa-paper-plane"></i> Enviar</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function getSugerencias(temaActual){
+  const todas = [
+    {tema:'caso_exito',icon:'⭐',titulo:'Cuenta un cierre reciente',hint:'Una historia de un cliente que migró a Isuzu y lo que ganó'},
+    {tema:'educativo',icon:'📚',titulo:'Dato sorprendente del ELF',hint:'¿Sabías que el ELF 600 hace hasta 10 km/L cargado? Pocos lo saben'},
+    {tema:'objecion',icon:'💬',titulo:'La objeción más común',hint:'"Es muy caro" — desmóntala con números reales de TCO'},
+    {tema:'rentabilidad',icon:'💰',titulo:'Cuánto pierde sin Isuzu',hint:'Calcula el costo de paro de un camión por averías vs Isuzu'},
+    {tema:'dmax',icon:'🛻',titulo:'Anticipa el D-MAX',hint:'Genera expectativa del lanzamiento de agosto 2026'},
+    {tema:'motivacional',icon:'🚀',titulo:'Post de lunes',hint:'Arranca la semana con algo que inspire a los transportistas del norte'},
+    {tema:'comparativo',icon:'⚖️',titulo:'Isuzu vs la competencia',hint:'Sin nombrarlos, compara cifras de mantenimiento y rendimiento'},
+    {tema:'financiamiento',icon:'🏦',titulo:'Explica la tasa 0%',hint:'Rompe el mito de que financiar un camión es caro'},
+  ];
+  return todas.filter(s=>s.tema!==temaActual).slice(0,3);
+}
+
+function aplicarSugerencia(t, hint){
+  document.querySelectorAll('.tema-chip').forEach(c=>{
+    if(c.getAttribute('onclick')&&c.getAttribute('onclick').includes(`'${t}'`)){
+      c.click();
+    }
+  });
+  document.getElementById('p-contexto').value = hint;
+}
+
+function agregarHistorial(texto, t, modelo){
+  const item = {texto, tema:t, modelo, fecha:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})};
+  historial.unshift(item);
+  if(historial.length > 8) historial.pop();
+  renderHistorial();
+}
+
+function renderHistorial(){
+  const cont = document.getElementById('historial-items');
+  if(historial.length === 0){
+    cont.innerHTML = '<div style="font-size:12px;color:#ccc;text-align:center;padding:16px 0">Tus posts generados aparecerán aquí</div>';
+    return;
+  }
+  cont.innerHTML = historial.map((h,i)=>`
+    <div class="hist-item" onclick="mostrarHistorial(${i})">
+      <div class="hist-tipo">${temaLabels[h.tema]} · ${h.fecha}</div>
+      <div class="hist-preview">${h.texto.substring(0,80)}...</div>
+    </div>`).join('');
+}
+
+function mostrarHistorial(i){
+  const h = historial[i];
+  renderOutput(h.texto, h.modelo, '', 'regio', 'medio');
+}
+
+function copiarTexto(t){
+  navigator.clipboard.writeText(t).then(()=>{
+    const btn = document.getElementById('btn-copy');
+    if(btn){
+      btn.classList.add('copied');
+      btn.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
+      setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML='<i class="fas fa-copy"></i> Copiar texto';},2000);
+    }
+  });
+}
+
+function copiarHashtag(h){
+  navigator.clipboard.writeText(h).then(()=>{
+    // feedback visual breve
+  });
+}
+</script>
+</body>
+</html>
